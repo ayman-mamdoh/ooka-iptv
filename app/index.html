@@ -43,9 +43,10 @@ section{flex:1;min-width:0;padding:24px 32px;display:flex;flex-direction:column}
 .quick{min-height:168px;justify-content:center}.quick .name{font-size:36px}.quick .meta{font-size:24px}
 #empty{font-size:33px;color:#bcd2ea;text-align:center;padding:90px 30px;line-height:1.7;white-space:pre-line}
 .hidden{display:none!important}
+#login:not(.hidden){display:flex!important;visibility:visible!important;opacity:1!important}
 footer{height:60px;padding:13px 40px;background:rgba(3,7,15,.95);color:#aebfd3;font-size:22px;display:flex;gap:34px;align-items:center;border-top:1px solid rgba(96,180,255,.22)}
 .dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-2px;margin-left:8px}.red{background:#e03131}.green{background:#2f9e44}.yellow{background:#f2c94c}.blue{background:#1971c2}
-#login{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 620px at 50% -10%,rgba(0,150,255,.5),transparent 62%),linear-gradient(150deg,#08182f,#04060d 65%,#120826)}
+#login{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 620px at 50% -10%,rgba(0,150,255,.5),transparent 62%),linear-gradient(150deg,#08182f,#04060d 65%,#120826)}
 .panel{width:1020px;max-height:96%;overflow:auto;padding:42px 56px;border-radius:32px;background:rgba(8,18,36,.96);border:1px solid rgba(125,200,255,.45);box-shadow:0 34px 100px #000}
 .panel h1{font-size:62px;margin-bottom:10px}.panel h1 span{background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
 .panel p{font-size:26px;color:#bcd2ea;line-height:1.65;margin-bottom:22px}
@@ -74,7 +75,7 @@ footer{height:60px;padding:13px 40px;background:rgba(3,7,15,.95);color:#aebfd3;f
 </head>
 <body>
 <div id="app">
-<header><div class="logo">Ooka <span>IPTV</span></div><div id="status">جارٍ التحميل…</div><div class="clock" id="clock"></div></header>
+<header><div class="logo">Ooka <span>IPTV</span></div><div id="status">جاهز</div><div class="clock" id="clock"></div></header>
 <main>
 <nav id="sideNav">
 <button class="navbtn" data-view="home">🏠 الرئيسية</button>
@@ -208,13 +209,13 @@ function parseM3u(text){
 }
 var TITLES={home:'الرئيسية',live:'البث المباشر',vod:'الأفلام',series:'المسلسلات',favorites:'المفضلة',recent:'المشاهدة الأخيرة',settings:'الإعدادات'};
 function showLogin(msg){
- $('login').classList.remove('hidden');
+ var L=$('login');L.classList.remove('hidden');L.style.display='flex';L.style.visibility='visible';L.style.zIndex='9999';
  if(msg)$('loginError').textContent=msg;
  var c=creds();
  if(c){$('loginType').value=c.type||'xtream';$('server').value=c.server||'';$('username').value=c.username||'';$('m3uUrl').value=c.m3uUrl||'';$('streamFormat').value=c.format||'ts'}
  syncLoginType();focusFirst($('login'));
 }
-function hideLogin(){$('login').classList.add('hidden');$('loginError').textContent=''}
+function hideLogin(){var L=$('login');L.classList.add('hidden');L.style.display='none';$('loginError').textContent=''}
 function syncLoginType(){
  var m=$('loginType').value==='m3u';
  $('xtreamFields').classList.toggle('hidden',m);
@@ -238,7 +239,7 @@ function doLogin(){
 }
 function switchView(view){
  if(view==='logout'){
-  if(confirm('تسجيل الخروج وحذف بيانات الدخول من التلفزيون؟')){localStorage.removeItem('ayman_iptv_creds');state.cache={};showLogin()}
+  if(confirm('تسجيل الخروج وحذف بيانات الدخول من التلفزيون؟')){try{localStorage.removeItem('ayman_iptv_creds')}catch(e){}state.cache={};switchView('settings');showLogin()}
   return;
  }
  state.view=view;state.category='all';state.query='';$('searchBox').value='';
@@ -249,11 +250,13 @@ function switchView(view){
  loadView();
 }
 function loadView(){
- var c=creds();if(!c){showLogin();return}
+ try{
+ var c=creds();
  if(state.view==='home'){renderHome();return}
+ if(state.view==='settings'){renderSettings();return}
  if(state.view==='favorites'){state.categories=[];state.items=favorites();renderAll();return}
  if(state.view==='recent'){state.categories=[];state.items=recents();renderAll();return}
- if(state.view==='settings'){renderSettings();return}
+ if(!c){showEmpty('سجّل الدخول أولًا من الإعدادات \u2190 تسجيل الدخول / بيانات السيرفر');return}
  setStatus('جارٍ تحميل '+TITLES[state.view]+'…');
  $('grid').innerHTML='';$('empty').classList.add('hidden');
  if(c.type==='m3u'){
@@ -278,12 +281,13 @@ function loadView(){
   state.categories=data.categories;state.items=data.items;renderAll();
   setStatus(TITLES[state.view]+': '+data.items.length+' عنصر');
  }).catch(function(e){showEmpty('تعذّر التحميل: '+e.message+'\nاضغط الأصفر لإعادة المحاولة أو راجع بيانات الدخول.')});
+ }catch(e){try{renderSettings()}catch(x){showEmpty('حدث خطأ، افتح الإعدادات لتسجيل الدخول')}}
 }
-
 function renderHome(){
  state.categories=[];$('categories').innerHTML='';$('empty').classList.add('hidden');
  var rec=recents().slice(0,5);
  var html='<div class="hero"><h2>أهلًا بيك 👋</h2><p>قنواتك وأفلامك ومسلسلاتك في مكان واحد، بجودة تختارها بنفسك أثناء المشاهدة بالزر الأزرق. الجودة الحالية: <b>'+esc(qualityLabel(state.quality))+'</b></p></div>';
+ if(!creds())html+='<button class="card quick" data-home="settings"><div class="name">🔐 تسجيل الدخول / بيانات السيرفر</div><div class="meta">اضغط هنا لإدخال بيانات سيرفر MH</div></button>';
  html+='<button class="card quick" data-home="live"><div class="name">📺 البث المباشر</div><div class="meta">كل القنوات بجودات متعددة</div></button>';
  html+='<button class="card quick" data-home="vod"><div class="name">🎬 الأفلام</div><div class="meta">مكتبة الأفلام</div></button>';
  html+='<button class="card quick" data-home="series"><div class="name">🍿 المسلسلات</div><div class="meta">مواسم وحلقات</div></button>';
@@ -292,19 +296,20 @@ function renderHome(){
  rec.forEach(function(it,i){
   html+='<button class="card" data-index="'+i+'"><div class="logoBox">'+(it.logo?'<img loading="lazy" src="'+esc(it.logo)+'" onerror="this.parentNode.innerHTML=\'<span class=noLogo>▶</span>\'">':'<span class="noLogo">▶</span>')+'</div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="badge">أكمل المشاهدة</span></div></button>';
  });
- $('grid').innerHTML=html;$('grid')._shown=rec;bindCards();setStatus('الرئيسية — اختر قسمًا أو أكمل المشاهدة');
+ $('grid').innerHTML=html;$('grid')._shown=rec;bindCards();setStatus(creds()?'الرئيسية — اختر قسمًا أو أكمل المشاهدة':'سجّل الدخول من بطاقة تسجيل الدخول / بيانات السيرفر');
 }
 function renderSettings(){
  var c=creds()||{};
  state.categories=[];state.items=[];
  $('categories').innerHTML='';
  $('grid').innerHTML=
+  '<button class="card" data-setting="account"><div class="name">🔐 تسجيل الدخول / بيانات السيرفر</div><div class="meta">'+(c.username?('مسجّل: '+esc(c.username)+' — اضغط للتعديل'):'اضغط هنا لإدخال رابط السيرفر واسم المستخدم وكلمة المرور')+'</div></button>'+
   '<button class="card" data-setting="quality"><div class="name">جودة التشغيل: '+esc(qualityLabel(state.quality))+'</div><div class="meta">اضغط للتبديل: تلقائية / أصلية / عالية / متوسطة / منخفضة — وتُحفظ اختيارك</div></button>'+
   '<button class="card" data-setting="format"><div class="name">صيغة البث: '+esc((c.format||'ts').toUpperCase())+'</div><div class="meta">اضغط للتبديل بين TS وM3U8</div></button>'+
   '<button class="card" data-setting="refresh"><div class="name">تحديث القوائم</div><div class="meta">حذف الذاكرة المؤقتة وإعادة التحميل</div></button>'+
-  '<button class="card" data-setting="account"><div class="name">الحساب</div><div class="meta">'+esc(c.type==='m3u'?'M3U':'Xtream: '+(c.username||''))+'</div></button>'+
+
   '<button class="card" data-setting="clear"><div class="name">مسح المفضلة والأخيرة</div><div class="meta">لا يحذف بيانات الدخول</div></button>';
- $('empty').classList.add('hidden');bindCards();focusFirst($('grid'));
+ $('empty').classList.add('hidden');bindCards();setStatus('الإعدادات');focusFirst($('grid'));
 }
 function showEmpty(t){$('grid').innerHTML='';$('categories').innerHTML='';var e=$('empty');e.textContent=t;e.classList.remove('hidden');setStatus(t.split('\n')[0])}
 function renderAll(){renderCategories();renderGrid()}
@@ -353,8 +358,8 @@ function bindCards(){
 function handleSetting(s){
  var c=creds();
  if(s==='quality'){var order=['auto','original','high','medium','low'];state.quality=order[(order.indexOf(state.quality)+1)%order.length];store('ayman_iptv_quality',state.quality);setStatus('جودة التشغيل الآن: '+qualityLabel(state.quality));renderSettings();return}
- if(s==='format'){c.format=c.format==='m3u8'?'ts':'m3u8';store('ayman_iptv_creds',c);setStatus('صيغة البث الآن '+c.format.toUpperCase());renderSettings()}
- if(s==='refresh'){state.cache={};setStatus('تم مسح الذاكرة المؤقتة');switchView('live')}
+ if(s==='format'){if(!c){showLogin();return}c.format=c.format==='m3u8'?'ts':'m3u8';store('ayman_iptv_creds',c);setStatus('صيغة البث الآن '+c.format.toUpperCase());renderSettings()}
+ if(s==='refresh'){state.cache={};setStatus('تم مسح الذاكرة المؤقتة');if(c)switchView('live');else renderSettings()}
  if(s==='account')showLogin();
  if(s==='clear'){if(confirm('مسح المفضلة والمشاهدة الأخيرة؟')){localStorage.removeItem('ayman_iptv_favs');localStorage.removeItem('ayman_iptv_recent');renderSettings()}}
 }
@@ -604,9 +609,8 @@ function registerKeys(){
  }catch(e){}
 }
 window.onload=function(){
- registerKeys();
- if(creds()){hideLogin();switchView('home');focusFirst($('sideNav'))}
- else showLogin();
+ try{registerKeys()}catch(e){}
+ try{hideLogin();switchView('home');focusFirst($('grid'))}catch(e){try{renderHome()}catch(x){}}
 };
 </script>
 </body>
