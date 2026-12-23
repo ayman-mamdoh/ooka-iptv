@@ -438,10 +438,17 @@ function updateQualityHud(){
  * engine + route + file extension + host only, never the full URL. */
 function describeAttempt(a){
  if(!a)return '';
- var u=a.url||'',ext=(u.split('?')[0].match(/\.([a-z0-9]{2,5})$/i)||[])[1]||'';
- var host='';
- try{var real=a.via==='proxy'?decodeURIComponent(u.split('url=')[1]||''):u;host=(real.match(/^https?:\/\/([^\/?#]+)/i)||[])[1]||''}catch(e){}
+ var u=a.url||'',real=u,host='';
+ try{if(a.via==='proxy')real=decodeURIComponent(u.split('url=')[1]||'')}catch(e){}
+ var ext=(real.split('?')[0].match(/\.([a-z0-9]{2,5})$/i)||[])[1]||'';
+ try{host=(real.match(/^https?:\/\/([^\/?#]+)/i)||[])[1]||''}catch(e){}
  return a.engine+' '+(a.via==='proxy'?'عبر البروكسي':'مباشر')+(ext?' .'+ext:'')+(host?' • '+host:'');
+}
+function hasAvplay(){
+ try{return !!(window.webapis&&webapis.avplay&&typeof webapis.avplay.open==='function')}catch(e){return false}
+}
+function streamExt(u){
+ return ((String(u||'').split('?')[0].match(/\.([a-z0-9]{2,5})$/i)||[])[1]||'').toLowerCase();
 }
 function showAttemptError(finalMsg){
  var sp=$('spinner');sp.classList.remove('hidden');
@@ -483,21 +490,40 @@ function playItem(it){
  wrap.style.width='100%';wrap.style.height='100%';wrap.style.zIndex='30';
  closeQuality();
  $('nowTitle').textContent=it.name;loadEpg(it);showHud();
- var direct=qualityCandidates(it).filter(function(u){return !!u});
+ var direct=uniq(qualityCandidates(it).filter(function(u){return !!u}));
  state.candidates=direct;
- /* Order: AVPlay with the DIRECT stream URL first (native player is not
-  * bound by the page's HTTPS mixed-content rule, plain HTTP is fine),
-  * then AVPlay through the loopback proxy, then HTML5 through the proxy
-  * (HTML5 cannot play plain HTTP from this HTTPS module page). */
- state.attempts=[];
- direct.forEach(function(u){state.attempts.push({engine:'AVPlay',via:'direct',url:u})});
- if(window.location&&location.protocol==='https:'){
-  direct.forEach(function(u){state.attempts.push({engine:'AVPlay',via:'proxy',url:proxied(u)})});
-  direct.forEach(function(u){state.attempts.push({engine:'HTML5',via:'proxy',url:proxied(u)})});
- }else{
-  direct.forEach(function(u){state.attempts.push({engine:'HTML5',via:'direct',url:u})});
+ /* v1.2.2 order (ALWAYS, whatever the page protocol — in TizenBrew the
+  * page may not be HTTPS, which previously dropped every proxy attempt
+  * and left HTML5-direct loading forever):
+  *   1. HTML5 via loopback proxy, .m3u8 candidates
+  *   2. HTML5 via loopback proxy, .ts candidates
+  *      (then any other container, e.g. VOD .mp4, via HTML5 proxy)
+  *   3. AVPlay via loopback proxy   (skipped if webapis.avplay absent)
+  *   4. AVPlay direct               (skipped if webapis.avplay absent)
+  *   5. HTML5 direct, last
+  * Quality-candidate order is preserved inside each group. */
+ state.attempts=[];state.attemptLog=[];
+ var seenAttempt={};
+ function addAttempt(engine,via,url){
+  var key=engine+'|'+via+'|'+url;
+  if(seenAttempt[key])return;
+  seenAttempt[key]=1;
+  state.attempts.push({engine:engine,via:via,url:url});
  }
- state.attemptIdx=0;state.candIdx=0;state.htmlTried=false;state.attemptLog=[];
+ var m3u8=direct.filter(function(u){return streamExt(u)==='m3u8'});
+ var ts=direct.filter(function(u){return streamExt(u)==='ts'});
+ var other=direct.filter(function(u){var e=streamExt(u);return e!=='m3u8'&&e!=='ts'});
+ m3u8.forEach(function(u){addAttempt('HTML5','proxy',proxied(u))});
+ ts.forEach(function(u){addAttempt('HTML5','proxy',proxied(u))});
+ other.forEach(function(u){addAttempt('HTML5','proxy',proxied(u))});
+ if(hasAvplay()){
+  direct.forEach(function(u){addAttempt('AVPlay','proxy',proxied(u))});
+  direct.forEach(function(u){addAttempt('AVPlay','direct',u)});
+ }else{
+  state.attemptLog.push('AVPlay غير متاح — تم تخطيه');
+ }
+ direct.forEach(function(u){addAttempt('HTML5','direct',u)});
+ state.attemptIdx=0;state.candIdx=0;state.htmlTried=false;
  updateQualityHud();attemptPlay();
 }
 function nextCandidate(reason){
@@ -512,7 +538,7 @@ function attemptTimeout(token){
  clearTimeout(state.attemptTimer);
  state.attemptTimer=setTimeout(function(){
   if(token===state.attemptToken&&state.playing)nextCandidate('مهلة');
- },25000);
+ },12000);
 }
 function attemptPlay(){
  var a=state.attempts[state.attemptIdx];
@@ -523,7 +549,7 @@ function attemptPlay(){
  stopPlayback(true);state.playing=true;
  if(a.engine==='HTML5'){state.htmlTried=true;fallbackPlay(a.url,token);return}
  var av=null;
- try{av=window.webapis&&webapis.avplay}catch(e){}
+ try{av=hasAvplay()?webapis.avplay:null}catch(e){}
  if(!av){nextCandidate('AVPlay غير متاح');return}
  state.usingAvplay=true;$('htmlVideo').classList.add('hidden');
  var obj=$('avplay');
