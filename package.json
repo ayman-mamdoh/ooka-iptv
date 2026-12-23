@@ -1,1 +1,19 @@
-{"name":"ooka-iptv","version":"1.1.0","packageType":"app","appName":"Ooka IPTV","appPath":"app/index.html","keys":["MediaPlay","MediaPause","MediaStop","ColorF0Red","ColorF1Green","ColorF2Yellow","ColorF3Blue","ChannelUp","ChannelDown","Info"]}
+{
+  "name": "ooka-iptv",
+  "version": "1.1.1",
+  "packageType": "app",
+  "appName": "Ooka IPTV",
+  "appPath": "app/index.html",
+  "keys": [
+    "MediaPlay",
+    "MediaPause",
+    "MediaStop",
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue",
+    "ChannelUp",
+    "ChannelDown",
+    "Info"
+  ]
+}
