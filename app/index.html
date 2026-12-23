@@ -64,6 +64,8 @@ footer span{margin-left:34px}.dot{display:inline-block;width:18px;height:18px;bo
 #playerHud{position:absolute;right:0;left:0;bottom:0;padding:44px 52px 34px;background:linear-gradient(transparent,rgba(0,0,0,.94));z-index:2}
 #nowTitle{font-size:46px;font-weight:900;margin-bottom:8px}#nowEpg{font-size:28px;color:#cfe2f5;line-height:1.55;white-space:pre-line}
 #nowQuality{display:inline-block;margin-top:12px;padding:7px 18px;border-radius:999px;background:rgba(2,132,199,.85);border:1px solid #7dd3fc;font-size:24px;font-weight:900}
+#exitBtn{position:absolute;top:36px;left:40px;z-index:6;padding:16px 34px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(5,14,30,.72);color:#fff;font-size:30px;font-weight:900;cursor:pointer;opacity:.85}
+#exitBtn.focused{opacity:1;background:rgba(153,27,27,.92)}
 #spinner{position:absolute;top:38%;right:0;left:0;text-align:center;font-size:40px;white-space:pre-line;font-weight:900;text-shadow:0 3px 18px #000;z-index:3;line-height:1.5;padding:0 80px}
 #qualityBar{position:absolute;top:56px;right:50%;transform:translateX(50%);z-index:5;width:1180px;max-width:92%;padding:28px 34px;border-radius:28px;background:rgba(5,14,30,.96);border:2px solid rgba(125,211,252,.65);box-shadow:0 30px 90px rgba(0,0,0,.75);text-align:center}
 #qualityBar h3{font-size:40px;margin-bottom:8px}#qualityBar p{font-size:24px;color:#bcd2ea;margin-bottom:20px;line-height:1.5}
@@ -118,6 +120,7 @@ footer span{margin-left:34px}.dot{display:inline-block;width:18px;height:18px;bo
 <video id="htmlVideo" class="hidden" autoplay></video>
 <div id="spinner" class="hidden">جارٍ التحميل…</div>
 <div id="qualityBar" class="hidden"><h3>جودة التشغيل</h3><p>اختر الجودة المناسبة لسرعة الإنترنت. «تلقائية» تتكيّف مع الشبكة، ولو السيرفر لا يدعم جودة معيّنة سيجرّب التطبيق البديل تلقائيًا.</p><div id="qualityBtns"></div></div>
+<button id="exitBtn" type="button">✕ خروج — زر الرجوع</button>
 <div id="playerHud"><div id="nowTitle"></div><div id="nowEpg"></div><div id="nowQuality"></div></div>
 </div>
 <script>
@@ -490,6 +493,7 @@ function playItem(it){
  wrap.style.width='100%';wrap.style.height='100%';wrap.style.zIndex='30';
  closeQuality();
  $('nowTitle').textContent=it.name;loadEpg(it);showHud();
+ try{setFocus($('exitBtn'))}catch(e){}
  var direct=uniq(qualityCandidates(it).filter(function(u){return !!u}));
  state.candidates=direct;
  /* v1.2.2 order (ALWAYS, whatever the page protocol — in TizenBrew the
@@ -596,12 +600,13 @@ function fallbackPlay(url,token){
 }
 function stopPlayback(keepOpen){
  clearTimeout(state.attemptTimer);
+ if(!keepOpen)state.attemptToken++;
  try{if(window.webapis&&webapis.avplay){webapis.avplay.stop();webapis.avplay.close()}}catch(e){}
  var v=$('htmlVideo');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}
  state.playing=false;
  if(!keepOpen)$('playerWrap').classList.add('hidden');
 }
-function closePlayer(){closeQuality();stopPlayback(false);focusFirst($('grid'))}
+function closePlayer(){closeQuality();stopPlayback(false);if(!focusables($('grid')).length)focusFirst($('sideNav'));else focusFirst($('grid'))}
 function togglePause(){
  if(state.usingAvplay){
   try{var s=webapis.avplay.getState();if(s==='PLAYING')webapis.avplay.pause();else webapis.avplay.play()}catch(e){}
@@ -653,19 +658,59 @@ function moveFocus(dir){
  if(best)setFocus(best);
 }
 document.addEventListener('focusin',function(e){if(e.target&&e.target.classList)setFocus(e.target)});
-document.addEventListener('keydown',function(e){
+/* ---- Back / exit (v1.2.3) ----
+ * The remote Back key was not leaving playback: it was only listened to on
+ * keydown for 10009/461/8, and focus stayed on the card behind the player.
+ * Now: keydown AND keyup, capture phase on document+window, codes
+ * 10009 (Tizen Return), 461 (LG-style back), 8, 27 (Esc), 166, plus
+ * e.key names. A keydown+keyup pair counts once; a lone keyup still works
+ * if the keydown was swallowed. preventDefault is used ONLY when we handle
+ * Back ourselves (close quality/player/detail/login) so the system does not
+ * also exit; at the top level we do not block the default action. */
+var BACK_CODES={10009:1,461:1,8:1,27:1,166:1};
+var lastBackHandledAt=0;
+function isBackEvent(e){
+ var code=e.keyCode||e.which;
+ if(BACK_CODES[code])return code;
+ var k=e.key||'';
+ if(k==='BrowserBack'||k==='GoBack'||k==='Escape'||k==='XF86Back')return 10009;
+ return 0;
+}
+function exitToHome(){
+ /* Second Back from the list: back to TizenBrew if we were launched from
+  * it (history has somewhere to go), else exit the standalone app. */
+ try{if(window.history&&history.length>1){history.back();return}}catch(e){}
+ try{if(typeof tizen!=='undefined'&&tizen.application)tizen.application.getCurrentApplication().exit()}catch(e){}
+}
+function handleBack(e){
+ var code=isBackEvent(e);
+ if(!code)return false;
+ var ae=document.activeElement;
+ if(code===8&&ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return false; /* typing */
+ var now=Date.now();
+ if(e.type==='keyup'&&now-lastBackHandledAt<1000)return true; /* pair already handled on keydown */
+ if(e.type==='keydown'&&(e.repeat||now-lastBackHandledAt<350))return true; /* long-press repeat / double-fire */
+ lastBackHandledAt=now;
+ var inPlayer=!$('playerWrap').classList.contains('hidden');
+ if(inPlayer&&!$('qualityBar').classList.contains('hidden')){
+  e.preventDefault();e.stopPropagation();closeQuality();try{setFocus($('exitBtn'))}catch(x){}
+ }else if(inPlayer){
+  e.preventDefault();e.stopPropagation();closePlayer();
+ }else if(!$('detail').classList.contains('hidden')){
+  e.preventDefault();e.stopPropagation();closeDetail();
+ }else if(!$('login').classList.contains('hidden')&&creds()){
+  e.preventDefault();e.stopPropagation();hideLogin();focusFirst($('grid'));
+ }else{
+  exitToHome(); /* top level: no preventDefault — never block system back */
+ }
+ return true;
+}
+function onKeyDown(e){
+ if(e.__ookaHandled)return;
+ if(isBackEvent(e)){e.__ookaHandled=1;handleBack(e);return}
+ e.__ookaHandled=1;
  var code=e.keyCode||e.which;
  var inPlayer=!$('playerWrap').classList.contains('hidden');
- if(code===10009||code===461||code===8){
-  if(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)&&code===8)return;
-  e.preventDefault();
-  if(inPlayer&&!$('qualityBar').classList.contains('hidden'))closeQuality();
-  else if(inPlayer)closePlayer();
-  else if(!$('detail').classList.contains('hidden'))closeDetail();
-  else if(!$('login').classList.contains('hidden')&&creds()){hideLogin();focusFirst($('grid'))}
-  else{try{tizen.application.getCurrentApplication().exit()}catch(x){}}
-  return;
- }
  if(inPlayer){
   if(!$('qualityBar').classList.contains('hidden')){
    if(code===37){e.preventDefault();moveFocus('left')}
@@ -674,10 +719,16 @@ document.addEventListener('keydown',function(e){
    return;
   }
   if(code===406||code===405||code===457||code===73){e.preventDefault();openQuality()}
-  else if(code===13||code===415||code===19){e.preventDefault();togglePause()}
+  else if(code===13){
+   e.preventDefault();
+   var foc=document.querySelector('.focused');
+   if(foc&&foc.id==='exitBtn')closePlayer();else togglePause();
+  }
+  else if(code===415||code===19){e.preventDefault();togglePause()}
   else if(code===413){e.preventDefault();closePlayer()}
   else if(code===427||code===40){e.preventDefault();zap(1)}
   else if(code===428||code===38){e.preventDefault();zap(-1)}
+  else if(code===37||code===39){e.preventDefault();showHud();try{setFocus($('exitBtn'))}catch(x){}}
   else showHud();
   return;
  }
@@ -698,7 +749,15 @@ document.addEventListener('keydown',function(e){
  else if(code===404){e.preventDefault();setFocus($('searchBox'))} /* green */
  else if(code===405){e.preventDefault();state.cache={};loadView()} /* yellow */
  else if(code===406){e.preventDefault();switchView('settings')} /* blue */
-});
+}
+function onKeyUp(e){
+ if(e.__ookaHandled)return;
+ if(isBackEvent(e)){e.__ookaHandled=1;handleBack(e)}
+}
+document.addEventListener('keydown',onKeyDown,true);
+document.addEventListener('keyup',onKeyUp,true);
+try{window.addEventListener('keydown',onKeyDown,true);window.addEventListener('keyup',onKeyUp,true)}catch(e){}
+$('exitBtn').onclick=function(){closePlayer()};
 var navBtns=document.querySelectorAll('.navbtn');
 for(var n=0;n<navBtns.length;n++)navBtns[n].onclick=function(){switchView(this.getAttribute('data-view'))};
 $('loginType').onchange=syncLoginType;
@@ -711,7 +770,8 @@ $('searchBox').addEventListener('input',function(){
 });
 function registerKeys(){
  try{
-  var keys=['MediaPlay','MediaPause','MediaStop','ColorF0Red','ColorF1Green','ColorF2Yellow','ColorF3Blue','ChannelUp','ChannelDown'];
+  if(typeof tizen==='undefined'||!tizen.tvinputdevice||!tizen.tvinputdevice.registerKey)return;
+  var keys=['MediaPlay','MediaPause','MediaPlayPause','MediaStop','MediaRewind','MediaFastForward','ColorF0Red','ColorF1Green','ColorF2Yellow','ColorF3Blue','ChannelUp','ChannelDown','Info'];
   keys.forEach(function(k){try{tizen.tvinputdevice.registerKey(k)}catch(e){}});
  }catch(e){}
 }
