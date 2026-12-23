@@ -143,11 +143,31 @@ function apiUrl(action,extra){
  if(extra)for(var k in extra)u+='&'+encodeURIComponent(k)+'='+encodeURIComponent(extra[k]);
  return u;
 }
+/* TizenBrew module pages are HTTPS, so plain-HTTP Xtream servers are
+ * blocked as mixed content. The module's background service (service.js)
+ * proxies requests over loopback on the TV itself. Try the proxy first,
+ * fall back to a direct request (standalone .wgt has no service). */
+var PROXY_BASE='http://127.0.0.1:8099/proxy?url=';
+function proxied(url){return PROXY_BASE+encodeURIComponent(url)}
+function fetchViaProxy(url){
+ return fetch(proxied(url)).then(function(r){
+  /* 502/503/504 = proxy/upstream unreachable: worth a direct attempt.
+   * Other statuses are the server's real answer (e.g. 401): keep them. */
+  if(r.status===502||r.status===503||r.status===504)throw new Error('proxy HTTP '+r.status);
+  return r;
+ }).catch(function(){return fetch(url)});
+}
 function fetchJson(url){
- return fetch(url).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+ return fetchViaProxy(url).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
 }
 function fetchText(url){
- return fetch(url).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()});
+ return fetchViaProxy(url).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()});
+}
+/* Channel logos are usually HTTP too: route them via the proxy when this
+ * page itself is HTTPS (module), leave them direct otherwise. */
+function imgSrc(u){
+ if(!u)return '';
+ return (window.location&&location.protocol==='https:'&&/^http:\/\//i.test(u))?proxied(u):u;
 }
 function decodeB64(s){
  try{return decodeURIComponent(escape(window.atob(s||'')))}catch(e){try{return window.atob(s||'')}catch(x){return s||''}}
@@ -294,7 +314,7 @@ function renderHome(){
  html+='<button class="card quick" data-home="favorites"><div class="name">⭐ المفضلة</div><div class="meta">قنواتك المحفوظة</div></button>';
  html+='<button class="card quick" data-home="settings"><div class="name">⚙️ الإعدادات والجودة</div><div class="meta">الجودة الحالية: '+esc(qualityLabel(state.quality))+'</div></button>';
  rec.forEach(function(it,i){
-  html+='<button class="card" data-index="'+i+'"><div class="logoBox">'+(it.logo?'<img loading="lazy" src="'+esc(it.logo)+'" onerror="this.parentNode.innerHTML=\'<span class=noLogo>▶</span>\'">':'<span class="noLogo">▶</span>')+'</div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="badge">أكمل المشاهدة</span></div></button>';
+  html+='<button class="card" data-index="'+i+'"><div class="logoBox">'+(it.logo?'<img loading="lazy" src="'+esc(imgSrc(it.logo))+'" onerror="this.parentNode.innerHTML=\'<span class=noLogo>▶</span>\'">':'<span class="noLogo">▶</span>')+'</div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="badge">أكمل المشاهدة</span></div></button>';
  });
  $('grid').innerHTML=html;$('grid')._shown=rec;bindCards();setStatus(creds()?'الرئيسية — اختر قسمًا أو أكمل المشاهدة':'سجّل الدخول من بطاقة تسجيل الدخول / بيانات السيرفر');
 }
@@ -339,7 +359,7 @@ function renderGrid(){
   var meta=it.kind==='live'?'بث مباشر':it.kind==='vod'?'فيلم':'مسلسل';
   if(it.rating)meta+=' • ⭐ '+it.rating;
   if(it.year)meta+=' • '+it.year;
-  html+='<button class="card" data-index="'+i+'"><div class="logoBox">'+(it.logo?'<img loading="lazy" src="'+esc(it.logo)+'" onerror="this.parentNode.innerHTML=\'<span class=noLogo>▶</span>\'">':'<span class="noLogo">▶</span>')+'</div>'+
+  html+='<button class="card" data-index="'+i+'"><div class="logoBox">'+(it.logo?'<img loading="lazy" src="'+esc(imgSrc(it.logo))+'" onerror="this.parentNode.innerHTML=\'<span class=noLogo>▶</span>\'">':'<span class="noLogo">▶</span>')+'</div>'+
    '<div class="name">'+esc(it.name)+'</div><div class="meta">'+esc(meta)+'</div>'+(isFav(it)?'<div class="fav">★ في المفضلة</div>':'')+'</button>';
  });
  if(items.length>MAX_RENDER)html+='<div class="card"><div class="name">يظهر أول '+MAX_RENDER+' عنصر</div><div class="meta">استخدم قسمًا أو البحث للوصول للباقي — حفاظًا على سرعة التلفزيون.</div></div>';
@@ -445,7 +465,13 @@ function playItem(it){
  state.current=it;addRecent(it);
  $('playerWrap').classList.remove('hidden');closeQuality();
  $('nowTitle').textContent=it.name;loadEpg(it);showHud();
- state.candidates=qualityCandidates(it);state.candIdx=0;state.htmlTried=false;
+ var direct=qualityCandidates(it);
+ /* HTTPS module page: HTTP streams are mixed content, so play through the
+  * loopback proxy (playlists get their segment URLs rewritten there);
+  * keep the direct URLs as later fallbacks. Standalone .wgt: direct only. */
+ state.candidates=(window.location&&location.protocol==='https:')
+  ?direct.map(proxied).concat(direct):direct;
+ state.candIdx=0;state.htmlTried=false;
  updateQualityHud();attemptPlay();
 }
 function nextCandidate(){
