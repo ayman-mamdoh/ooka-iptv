@@ -10,42 +10,42 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#04060d;color:#f5f8ff;font-family:Arial,Tahoma,sans-serif}
 body{background:radial-gradient(1100px 620px at 88% -10%,rgba(0,140,255,.38),transparent 60%),radial-gradient(900px 560px at 0% 110%,rgba(124,58,237,.30),transparent 60%),linear-gradient(145deg,#071426,#04060d 58%,#0a0618)}
 button,input,select{font:inherit}
-#app{height:100%;display:flex;flex-direction:column}
-header{height:96px;display:flex;align-items:center;gap:26px;padding:14px 40px;background:linear-gradient(90deg,rgba(4,10,22,.94),rgba(10,24,48,.78));border-bottom:1px solid rgba(96,180,255,.35);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#app{width:100%;height:100%;display:flex;flex-direction:column}
+header{height:96px;display:flex;align-items:center;padding:14px 40px;background:linear-gradient(90deg,rgba(4,10,22,.94),rgba(10,24,48,.78));border-bottom:1px solid rgba(96,180,255,.35);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .logo{font-size:44px;font-weight:900;letter-spacing:.5px;text-shadow:0 4px 24px rgba(0,160,255,.45)}.logo span{background:linear-gradient(90deg,#38bdf8,#818cf8,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
-#status{font-size:24px;color:#bcd2ea;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{font-size:24px;color:#bcd2ea;flex:1;margin:0 26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clock{font-size:32px;font-weight:800;color:#e6f2ff;background:rgba(56,150,255,.14);border:1px solid rgba(110,190,255,.35);padding:8px 18px;border-radius:999px}
-main{flex:1;display:flex;min-height:0}
-nav{width:286px;padding:26px 18px;background:linear-gradient(180deg,rgba(6,14,28,.94),rgba(8,10,26,.92));border-left:1px solid rgba(96,180,255,.28);display:flex;flex-direction:column;gap:12px}
+main{flex:1;display:flex;min-height:0;width:100%}
+nav{width:286px;flex:0 0 286px;padding:26px 18px;background:linear-gradient(180deg,rgba(6,14,28,.94),rgba(8,10,26,.92));border-left:1px solid rgba(96,180,255,.28);display:flex;flex-direction:column}
 .navbtn,.catbtn,.card,.action,input,select,.qbtn{outline:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease}
-.navbtn{width:100%;padding:18px 20px;border:2px solid rgba(120,180,255,.16);border-radius:18px;background:linear-gradient(145deg,rgba(24,44,76,.92),rgba(12,22,42,.92));color:#eaf2ff;font-size:29px;font-weight:800;text-align:right;cursor:pointer}
+.navbtn{width:100%;margin-bottom:12px;padding:18px 20px;border:2px solid rgba(120,180,255,.16);border-radius:18px;background:linear-gradient(145deg,rgba(24,44,76,.92),rgba(12,22,42,.92));color:#eaf2ff;font-size:29px;font-weight:800;text-align:right;cursor:pointer}
 .navbtn.active{background:linear-gradient(90deg,#0284c7,#2563eb 55%,#7c3aed);border-color:rgba(165,220,255,.75);box-shadow:0 12px 32px rgba(37,99,235,.45)}
 .focused{border-color:#ffd43b!important;box-shadow:0 0 0 4px rgba(255,212,59,.38),0 0 34px rgba(255,190,40,.35),0 18px 42px rgba(0,0,0,.55)!important;transform:scale(1.045);z-index:3;position:relative}
-section{flex:1;min-width:0;padding:24px 32px;display:flex;flex-direction:column}
-#toolbar{display:flex;gap:18px;align-items:center;margin-bottom:16px}
-#title{font-size:42px;font-weight:900;flex:1;text-shadow:0 4px 22px rgba(0,140,255,.35)}
+section{flex:1;min-width:0;width:calc(100% - 286px);padding:24px 32px;display:flex;flex-direction:column}
+#toolbar{display:flex;align-items:center;margin-bottom:16px;width:100%}
+#title{font-size:42px;font-weight:900;flex:1;margin-left:18px;text-shadow:0 4px 22px rgba(0,140,255,.35)}
 #searchBox{width:520px;padding:15px 22px;border-radius:999px;border:2px solid rgba(110,190,255,.4);background:rgba(8,20,40,.88);color:#fff;font-size:27px}
-#categories{display:flex;gap:12px;overflow:hidden;padding:6px 2px 16px;min-height:78px}
-.catbtn{flex:0 0 auto;max-width:380px;padding:13px 24px;border-radius:999px;border:2px solid rgba(110,180,255,.35);background:rgba(16,34,60,.9);color:#eaf2ff;font-size:25px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#categories{display:flex;overflow:hidden;padding:6px 2px 16px;min-height:78px;width:100%}
+.catbtn{flex:0 0 auto;max-width:380px;margin-left:12px;padding:13px 24px;border-radius:999px;border:2px solid rgba(110,180,255,.35);background:rgba(16,34,60,.9);color:#eaf2ff;font-size:25px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .catbtn.active{background:linear-gradient(90deg,#0891b2,#2563eb)}
-#grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:20px;align-content:start;padding:10px 8px 24px;scrollbar-width:none}
+#grid{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;width:100%;padding:2px 0 24px}
 #grid::-webkit-scrollbar{display:none}
-.card{min-height:204px;padding:18px;border-radius:24px;border:2px solid rgba(120,185,255,.22);background:linear-gradient(160deg,rgba(30,55,94,.96),rgba(10,20,40,.96) 58%,rgba(22,16,48,.96));color:#fff;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 34px rgba(0,0,0,.38)}
-.card .logoBox{height:92px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.20),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden}
+.card{width:calc(20% - 17px);margin:8px;flex:0 0 auto;min-height:204px;padding:18px;border-radius:24px;border:2px solid rgba(120,185,255,.22);background:linear-gradient(160deg,rgba(30,55,94,.96),rgba(10,20,40,.96) 58%,rgba(22,16,48,.96));color:#fff;text-align:right;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.38)}
+.card>*{margin-bottom:10px}.card .logoBox{height:92px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.20),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden}
 .card img{max-width:92%;max-height:86px;object-fit:contain}
 .card .noLogo{font-size:46px;font-weight:900;color:#7dd3fc}
 .card .name{font-size:27px;font-weight:900;line-height:1.25;max-height:68px;overflow:hidden}
 .card .meta{font-size:21px;color:#aac3dd;line-height:1.35}
 .card .fav{color:#ffd43b;font-size:23px;font-weight:800}
 .badge{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(14,165,233,.24);border:1px solid rgba(125,211,252,.5);color:#bae6fd;font-size:19px;font-weight:800}
-.hero{grid-column:1/-1;border-radius:30px;padding:38px 44px;background:linear-gradient(115deg,rgba(2,132,199,.92),rgba(37,99,235,.88) 45%,rgba(124,58,237,.92));box-shadow:0 24px 60px rgba(37,99,235,.4);border:1px solid rgba(190,230,255,.55)}
+.hero{width:calc(100% - 16px);margin:8px;flex:0 0 auto;border-radius:30px;padding:38px 44px;background:linear-gradient(115deg,rgba(2,132,199,.92),rgba(37,99,235,.88) 45%,rgba(124,58,237,.92));box-shadow:0 24px 60px rgba(37,99,235,.4);border:1px solid rgba(190,230,255,.55)}
 .hero h2{font-size:56px;font-weight:900;margin-bottom:12px}.hero p{font-size:29px;line-height:1.65;color:#e0f2fe;max-width:1250px}
 .quick{min-height:168px;justify-content:center}.quick .name{font-size:36px}.quick .meta{font-size:24px}
 #empty{font-size:33px;color:#bcd2ea;text-align:center;padding:90px 30px;line-height:1.7;white-space:pre-line}
 .hidden{display:none!important}
 #login:not(.hidden){display:flex!important;visibility:visible!important;opacity:1!important}
-footer{height:60px;padding:13px 40px;background:rgba(3,7,15,.95);color:#aebfd3;font-size:22px;display:flex;gap:34px;align-items:center;border-top:1px solid rgba(96,180,255,.22)}
-.dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-2px;margin-left:8px}.red{background:#e03131}.green{background:#2f9e44}.yellow{background:#f2c94c}.blue{background:#1971c2}
+footer{height:60px;padding:13px 40px;background:rgba(3,7,15,.95);color:#aebfd3;font-size:22px;display:flex;align-items:center;border-top:1px solid rgba(96,180,255,.22)}
+footer span{margin-left:34px}.dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-2px;margin-left:8px}.red{background:#e03131}.green{background:#2f9e44}.yellow{background:#f2c94c}.blue{background:#1971c2}
 #login{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 620px at 50% -10%,rgba(0,150,255,.5),transparent 62%),linear-gradient(150deg,#08182f,#04060d 65%,#120826)}
 .panel{width:1020px;max-height:96%;overflow:auto;padding:42px 56px;border-radius:32px;background:rgba(8,18,36,.96);border:1px solid rgba(125,200,255,.45);box-shadow:0 34px 100px #000}
 .panel h1{font-size:62px;margin-bottom:10px}.panel h1 span{background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -55,22 +55,22 @@ footer{height:60px;padding:13px 40px;background:rgba(3,7,15,.95);color:#aebfd3;f
 .field select{direction:rtl;text-align:right}
 .action{width:100%;margin-top:24px;padding:20px;border-radius:18px;border:2px solid #7dd3fc;background:linear-gradient(90deg,#0284c7,#2563eb,#7c3aed);color:#fff;font-size:33px;font-weight:900;cursor:pointer;box-shadow:0 16px 40px rgba(37,99,235,.45)}
 #loginError{color:#ff9a9a;font-size:25px;min-height:38px;margin-top:14px;line-height:1.5}
-#detail{position:fixed;inset:0;z-index:15;background:rgba(3,7,16,.96);padding:54px 70px;overflow:auto}
+#detail{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:15;background:rgba(3,7,16,.96);padding:54px 70px;overflow:auto}
 #detail h2{font-size:54px;margin-bottom:18px}#detail .desc{font-size:29px;line-height:1.7;color:#c8d6e7;max-width:1450px}
-#episodes{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:30px}
-#playerWrap{position:fixed;inset:0;z-index:30;background:#000}
-#avplay{position:absolute;inset:0;width:100%;height:100%}
-#htmlVideo{position:absolute;inset:0;width:100%;height:100%;background:#000}
+#episodes{display:flex;flex-wrap:wrap;margin-top:30px;width:100%}#episodes .card{width:calc(25% - 17px)}
+#playerWrap{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:30;background:#000;overflow:hidden}
+#avplay{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;background:#000}
+#htmlVideo{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;background:#000}
 #playerHud{position:absolute;right:0;left:0;bottom:0;padding:44px 52px 34px;background:linear-gradient(transparent,rgba(0,0,0,.94));z-index:2}
 #nowTitle{font-size:46px;font-weight:900;margin-bottom:8px}#nowEpg{font-size:28px;color:#cfe2f5;line-height:1.55;white-space:pre-line}
 #nowQuality{display:inline-block;margin-top:12px;padding:7px 18px;border-radius:999px;background:rgba(2,132,199,.85);border:1px solid #7dd3fc;font-size:24px;font-weight:900}
-#spinner{position:absolute;top:42%;right:0;left:0;text-align:center;font-size:44px;font-weight:900;text-shadow:0 3px 18px #000;z-index:3;line-height:1.5;padding:0 80px}
+#spinner{position:absolute;top:38%;right:0;left:0;text-align:center;font-size:40px;white-space:pre-line;font-weight:900;text-shadow:0 3px 18px #000;z-index:3;line-height:1.5;padding:0 80px}
 #qualityBar{position:absolute;top:56px;right:50%;transform:translateX(50%);z-index:5;width:1180px;max-width:92%;padding:28px 34px;border-radius:28px;background:rgba(5,14,30,.96);border:2px solid rgba(125,211,252,.65);box-shadow:0 30px 90px rgba(0,0,0,.75);text-align:center}
 #qualityBar h3{font-size:40px;margin-bottom:8px}#qualityBar p{font-size:24px;color:#bcd2ea;margin-bottom:20px;line-height:1.5}
-#qualityBtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.qbtn{padding:17px 30px;border-radius:999px;border:2px solid rgba(140,200,255,.5);background:#10263f;color:#fff;font-size:29px;font-weight:900;cursor:pointer}
+#qualityBtns{display:flex;justify-content:center;flex-wrap:wrap}
+.qbtn{margin:7px;padding:17px 30px;border-radius:999px;border:2px solid rgba(140,200,255,.5);background:#10263f;color:#fff;font-size:29px;font-weight:900;cursor:pointer}
 .qbtn.active{background:linear-gradient(90deg,#0284c7,#7c3aed);border-color:#bae6fd}
-@media(max-width:1280px){nav{width:226px}.navbtn{font-size:24px}#grid{grid-template-columns:repeat(4,1fr)}.card .name{font-size:23px}#searchBox{width:360px}}
+@media(max-width:1280px){nav{width:226px;flex:0 0 226px}section{width:calc(100% - 226px)}.navbtn{font-size:24px}.card{width:calc(25% - 17px)}#episodes .card{width:calc(33.333% - 17px)}.card .name{font-size:23px}#searchBox{width:360px}}
 </style>
 </head>
 <body>
@@ -114,7 +114,7 @@ footer{height:60px;padding:13px 40px;background:rgba(3,7,15,.95);color:#aebfd3;f
 
 <div id="detail" class="hidden"></div>
 <div id="playerWrap" class="hidden">
-<object id="avplay" type="application/avplayer"></object>
+<object id="avplay" type="application/avplayer" width="1920" height="1080"></object>
 <video id="htmlVideo" class="hidden" autoplay></video>
 <div id="spinner" class="hidden">جارٍ التحميل…</div>
 <div id="qualityBar" class="hidden"><h3>جودة التشغيل</h3><p>اختر الجودة المناسبة لسرعة الإنترنت. «تلقائية» تتكيّف مع الشبكة، ولو السيرفر لا يدعم جودة معيّنة سيجرّب التطبيق البديل تلقائيًا.</p><div id="qualityBtns"></div></div>
@@ -125,7 +125,7 @@ footer{height:60px;padding:13px 40px;background:rgba(3,7,15,.95);color:#aebfd3;f
 var $=function(id){return document.getElementById(id)};
 var QUALITIES=[['auto','تلقائية'],['original','أصلية'],['high','عالية'],['medium','متوسطة'],['low','منخفضة']];
 function qualityLabel(q){for(var i=0;i<QUALITIES.length;i++)if(QUALITIES[i][0]===q)return QUALITIES[i][1];return q}
-var state={view:'home',category:'all',items:[],categories:[],query:'',cache:{},current:null,playing:false,usingAvplay:false,hudTimer:null,quality:'auto',candidates:[],candIdx:0,htmlTried:false};
+var state={view:'home',category:'all',items:[],categories:[],query:'',cache:{},current:null,playing:false,usingAvplay:false,hudTimer:null,quality:'auto',candidates:[],candIdx:0,htmlTried:false,attempts:[],attemptIdx:0,attemptToken:0,attemptTimer:null,attemptLog:[]};
 try{state.quality=JSON.parse(localStorage.getItem('ayman_iptv_quality')||'"auto"')}catch(e){}
 var MAX_RENDER=400;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -430,7 +430,22 @@ function showHud(){
  state.hudTimer=setTimeout(function(){$('playerHud').style.display='none'},6000);
 }
 function updateQualityHud(){
- $('nowQuality').textContent='الجودة: '+qualityLabel(state.quality)+(state.candidates.length>1?' • محاولة '+(state.candIdx+1)+'/'+state.candidates.length:'');
+ var total=state.attempts.length||state.candidates.length;
+ var idx=state.attempts.length?state.attemptIdx:state.candIdx;
+ $('nowQuality').textContent='الجودة: '+qualityLabel(state.quality)+(total>1?' • محاولة '+(Math.min(idx+1,total))+'/'+total:'');
+}
+/* Describe an attempt for the on-screen log WITHOUT leaking credentials:
+ * engine + route + file extension + host only, never the full URL. */
+function describeAttempt(a){
+ if(!a)return '';
+ var u=a.url||'',ext=(u.split('?')[0].match(/\.([a-z0-9]{2,5})$/i)||[])[1]||'';
+ var host='';
+ try{var real=a.via==='proxy'?decodeURIComponent(u.split('url=')[1]||''):u;host=(real.match(/^https?:\/\/([^\/?#]+)/i)||[])[1]||''}catch(e){}
+ return a.engine+' '+(a.via==='proxy'?'عبر البروكسي':'مباشر')+(ext?' .'+ext:'')+(host?' • '+host:'');
+}
+function showAttemptError(finalMsg){
+ var sp=$('spinner');sp.classList.remove('hidden');
+ sp.textContent=finalMsg+(state.attemptLog.length?'\nالمحاولات: '+state.attemptLog.join(' ← '):'');
 }
 function openQuality(){
  var box=$('qualityBtns');box.innerHTML='';
@@ -463,58 +478,98 @@ function applyAvplayQuality(av){
 }
 function playItem(it){
  state.current=it;addRecent(it);
- $('playerWrap').classList.remove('hidden');closeQuality();
+ var wrap=$('playerWrap');wrap.classList.remove('hidden');
+ wrap.style.display='block';wrap.style.top='0';wrap.style.right='0';wrap.style.bottom='0';wrap.style.left='0';
+ wrap.style.width='100%';wrap.style.height='100%';wrap.style.zIndex='30';
+ closeQuality();
  $('nowTitle').textContent=it.name;loadEpg(it);showHud();
- var direct=qualityCandidates(it);
- /* HTTPS module page: HTTP streams are mixed content, so play through the
-  * loopback proxy (playlists get their segment URLs rewritten there);
-  * keep the direct URLs as later fallbacks. Standalone .wgt: direct only. */
- state.candidates=(window.location&&location.protocol==='https:')
-  ?direct.map(proxied).concat(direct):direct;
- state.candIdx=0;state.htmlTried=false;
+ var direct=qualityCandidates(it).filter(function(u){return !!u});
+ state.candidates=direct;
+ /* Order: AVPlay with the DIRECT stream URL first (native player is not
+  * bound by the page's HTTPS mixed-content rule, plain HTTP is fine),
+  * then AVPlay through the loopback proxy, then HTML5 through the proxy
+  * (HTML5 cannot play plain HTTP from this HTTPS module page). */
+ state.attempts=[];
+ direct.forEach(function(u){state.attempts.push({engine:'AVPlay',via:'direct',url:u})});
+ if(window.location&&location.protocol==='https:'){
+  direct.forEach(function(u){state.attempts.push({engine:'AVPlay',via:'proxy',url:proxied(u)})});
+  direct.forEach(function(u){state.attempts.push({engine:'HTML5',via:'proxy',url:proxied(u)})});
+ }else{
+  direct.forEach(function(u){state.attempts.push({engine:'HTML5',via:'direct',url:u})});
+ }
+ state.attemptIdx=0;state.candIdx=0;state.htmlTried=false;state.attemptLog=[];
  updateQualityHud();attemptPlay();
 }
-function nextCandidate(){
- state.candIdx++;
- if(state.candIdx<state.candidates.length){updateQualityHud();attemptPlay();return}
- if(!state.htmlTried){state.htmlTried=true;fallbackPlay(state.candidates[state.candidates.length-1]||'');return}
- $('spinner').classList.remove('hidden');
- $('spinner').textContent='تعذّر التشغيل بهذه الجودة — اضغط الأزرق وجرّب «تلقائية» أو «أصلية»';
+function nextCandidate(reason){
+ clearTimeout(state.attemptTimer);
+ var a=state.attempts[state.attemptIdx];
+ if(a)state.attemptLog.push(describeAttempt(a)+(reason?' ('+reason+')':''));
+ state.attemptIdx++;state.candIdx=state.attemptIdx;
+ if(state.attemptIdx<state.attempts.length){updateQualityHud();attemptPlay();return}
+ showAttemptError('تعذّر التشغيل — اضغط الأزرق وجرّب «تلقائية» أو «أصلية»، أو ارجع وجرّب قناة أخرى');
+}
+function attemptTimeout(token){
+ clearTimeout(state.attemptTimer);
+ state.attemptTimer=setTimeout(function(){
+  if(token===state.attemptToken&&state.playing)nextCandidate('مهلة');
+ },25000);
 }
 function attemptPlay(){
- var it=state.current,url=state.candidates[state.candIdx]||'';
- $('spinner').textContent='جارٍ التحميل…';$('spinner').classList.remove('hidden');updateQualityHud();
+ var a=state.attempts[state.attemptIdx];
+ if(!a){showAttemptError('تعذّر التشغيل — لا يوجد رابط بث');return}
+ var token=++state.attemptToken;
+ $('spinner').textContent='جارٍ التحميل…\nمحاولة '+(state.attemptIdx+1)+'/'+state.attempts.length+': '+describeAttempt(a);
+ $('spinner').classList.remove('hidden');updateQualityHud();
  stopPlayback(true);state.playing=true;
+ if(a.engine==='HTML5'){state.htmlTried=true;fallbackPlay(a.url,token);return}
  var av=null;
  try{av=window.webapis&&webapis.avplay}catch(e){}
- if(av){
-  state.usingAvplay=true;$('htmlVideo').classList.add('hidden');$('avplay').style.display='block';
-  try{
-   av.open(url);
-   av.setDisplayRect(0,0,1920,1080);
-   av.setListener({
-    onbufferingstart:function(){$('spinner').textContent='جارٍ التحميل…';$('spinner').classList.remove('hidden')},
-    onbufferingprogress:function(p){$('spinner').textContent='جارٍ التحميل… '+p+'%';$('spinner').classList.remove('hidden')},
-    onbufferingcomplete:function(){$('spinner').classList.add('hidden')},
-    onstreamcompleted:function(){closePlayer()},
-    onerror:function(){nextCandidate()}
-   });
-   av.prepareAsync(function(){applyAvplayQuality(av);try{av.play()}catch(e){nextCandidate()}},function(){nextCandidate()});
-   return;
-  }catch(e){/* fall through */}
- }
- state.htmlTried=true;fallbackPlay(url);
+ if(!av){nextCandidate('AVPlay غير متاح');return}
+ state.usingAvplay=true;$('htmlVideo').classList.add('hidden');
+ var obj=$('avplay');
+ obj.style.display='block';obj.style.position='absolute';
+ obj.style.top='0';obj.style.right='0';obj.style.bottom='0';obj.style.left='0';
+ obj.style.width='100%';obj.style.height='100%';
+ attemptTimeout(token);
+ try{
+  av.open(a.url);
+  /* Full-screen display rect, scaled to the actual viewport
+   * (1920x1080 on this TV). Set before prepare and again before play. */
+  var W=window.innerWidth||1920,H=window.innerHeight||1080;
+  try{av.setDisplayRect(0,0,W,H)}catch(e){}
+  try{if(av.setDisplayMethod)av.setDisplayMethod('PLAYER_DISPLAY_MODE_FULL_SCREEN')}catch(e){}
+  av.setListener({
+   onbufferingstart:function(){if(token!==state.attemptToken)return;$('spinner').textContent='جارٍ التحميل…\n'+describeAttempt(a);$('spinner').classList.remove('hidden')},
+   onbufferingprogress:function(p){if(token!==state.attemptToken)return;$('spinner').textContent='جارٍ التحميل… '+p+'%\n'+describeAttempt(a);$('spinner').classList.remove('hidden')},
+   onbufferingcomplete:function(){if(token!==state.attemptToken)return;clearTimeout(state.attemptTimer);$('spinner').classList.add('hidden')},
+   oncurrentplaytime:function(){if(token!==state.attemptToken)return;clearTimeout(state.attemptTimer);$('spinner').classList.add('hidden')},
+   onstreamcompleted:function(){if(token===state.attemptToken)closePlayer()},
+   onerror:function(err){if(token===state.attemptToken)nextCandidate('خطأ '+(err||''))}
+  });
+  av.prepareAsync(function(){
+   if(token!==state.attemptToken)return;
+   applyAvplayQuality(av);
+   try{av.setDisplayRect(0,0,window.innerWidth||1920,window.innerHeight||1080)}catch(e){}
+   try{av.play()}catch(e){nextCandidate('play')}
+  },function(err){if(token===state.attemptToken)nextCandidate('prepare '+(err||''))});
+ }catch(e){nextCandidate('open')}
 }
-function fallbackPlay(url){
+function fallbackPlay(url,token){
+ if(token==null)token=state.attemptToken;
  state.usingAvplay=false;
  try{if(window.webapis&&webapis.avplay)webapis.avplay.stop()}catch(e){}
  $('avplay').style.display='none';
- var v=$('htmlVideo');v.classList.remove('hidden');v.src=url;
- v.onplaying=function(){$('spinner').classList.add('hidden')};
- v.onerror=function(){$('spinner').textContent='تعذّر التشغيل — اضغط الأزرق وجرّب جودة أخرى'};
- var p=v.play();if(p&&p.catch)p.catch(function(){$('spinner').textContent='تعذّر التشغيل — اضغط الأزرق وجرّب جودة أخرى'});
+ var v=$('htmlVideo');v.classList.remove('hidden');
+ v.style.position='absolute';v.style.top='0';v.style.right='0';v.style.bottom='0';v.style.left='0';
+ v.style.width='100%';v.style.height='100%';
+ attemptTimeout(token);
+ v.onplaying=function(){if(token!==state.attemptToken)return;clearTimeout(state.attemptTimer);$('spinner').classList.add('hidden')};
+ v.onerror=function(){if(token===state.attemptToken)nextCandidate('HTML5 error')};
+ v.src=url;
+ var p=v.play();if(p&&p.catch)p.catch(function(){if(token===state.attemptToken)nextCandidate('HTML5 play')});
 }
 function stopPlayback(keepOpen){
+ clearTimeout(state.attemptTimer);
  try{if(window.webapis&&webapis.avplay){webapis.avplay.stop();webapis.avplay.close()}}catch(e){}
  var v=$('htmlVideo');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}
  state.playing=false;
