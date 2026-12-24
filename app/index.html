@@ -832,7 +832,7 @@ function moveFocus(dir){
  if(best)setFocus(best);
 }
 document.addEventListener('focusin',function(e){if(e.target&&e.target.classList)setFocus(e.target)});
-/* ---- Back / exit (v1.2.3) ----
+/* ---- Back / exit stepwise (v1.3.3): quality->fullscreen->preview layout->stop preview->section->home->exit ----
  * The remote Back key was not leaving playback: it was only listened to on
  * keydown for 10009/461/8, and focus stayed on the card behind the player.
  * Now: keydown AND keyup, capture phase on document+window, codes
@@ -876,8 +876,11 @@ function handleBack(e){
   e.preventDefault();e.stopPropagation();hideLogin();focusFirst($('grid'));
  }else if(state.previewItem){
   e.preventDefault();e.stopPropagation();stopPreview();previewInfo(state.focusedItem);
+ }else if(state.view!=='home'){
+  /* stepwise: any list/section -> home first, next Back exits */
+  e.preventDefault();e.stopPropagation();switchView('home');focusFirst($('grid'));
  }else{
-  exitToHome(); /* top level: no preventDefault — never block system back */
+  exitToHome(); /* top level (home): no preventDefault — never block system back */
  }
  return true;
 }
