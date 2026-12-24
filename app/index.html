@@ -90,8 +90,6 @@ footer span{margin-left:34px}.dot{display:inline-block;width:18px;height:18px;bo
 #playerHud{position:absolute;right:0;left:0;bottom:0;padding:44px 52px 34px;background:linear-gradient(transparent,rgba(0,0,0,.94));z-index:2}
 #nowTitle{font-size:46px;font-weight:900;margin-bottom:8px}#nowEpg{font-size:28px;color:#cfe2f5;line-height:1.55;white-space:pre-line}
 #nowQuality{display:inline-block;margin-top:12px;padding:7px 18px;border-radius:999px;background:rgba(2,132,199,.85);border:1px solid #7dd3fc;font-size:24px;font-weight:900}
-#exitBtn{position:absolute;top:36px;left:40px;z-index:6;padding:16px 34px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(5,14,30,.72);color:#fff;font-size:30px;font-weight:900;cursor:pointer;opacity:.85}
-#exitBtn.focused{opacity:1;background:rgba(153,27,27,.92)}
 #spinner{position:absolute;top:38%;right:0;left:0;text-align:center;font-size:40px;white-space:pre-line;font-weight:900;text-shadow:0 3px 18px #000;z-index:3;line-height:1.5;padding:0 80px}
 #qualityBar{position:absolute;top:56px;right:50%;transform:translateX(50%);z-index:5;width:1180px;max-width:92%;padding:28px 34px;border-radius:28px;background:rgba(5,14,30,.96);border:2px solid rgba(125,211,252,.65);box-shadow:0 30px 90px rgba(0,0,0,.75);text-align:center}
 #qualityBar h3{font-size:40px;margin-bottom:8px}#qualityBar p{font-size:24px;color:#bcd2ea;margin-bottom:20px;line-height:1.5}
@@ -153,7 +151,6 @@ footer span{margin-left:34px}.dot{display:inline-block;width:18px;height:18px;bo
 <video id="htmlVideo" class="hidden" autoplay></video>
 <div id="spinner" class="hidden">جارٍ التحميل…</div>
 <div id="qualityBar" class="hidden"><h3>جودة التشغيل</h3><p>اختر الجودة المناسبة لسرعة الإنترنت. «تلقائية» تتكيّف مع الشبكة، ولو السيرفر لا يدعم جودة معيّنة سيجرّب التطبيق البديل تلقائيًا.</p><div id="qualityBtns"></div></div>
-<button id="exitBtn" type="button">✕ خروج — زر الرجوع</button>
 <div id="playerHud"><div id="nowTitle"></div><div id="nowEpg"></div><div id="nowQuality"></div></div>
 </div>
 <script>
@@ -643,7 +640,6 @@ function playItem(it){
  wrap.style.width='100%';wrap.style.height='100%';wrap.style.zIndex='30';
  closeQuality();
  $('nowTitle').textContent=it.name;loadEpg(it);showHud();
- try{setFocus($('exitBtn'))}catch(e){}
  var direct=uniq(qualityCandidates(it).filter(function(u){return !!u}));
  state.candidates=direct;
  /* v1.2.2 order (ALWAYS, whatever the page protocol — in TizenBrew the
@@ -871,7 +867,7 @@ function handleBack(e){
  lastBackHandledAt=now;
  var inPlayer=!$('playerWrap').classList.contains('hidden');
  if(inPlayer&&!$('qualityBar').classList.contains('hidden')){
-  e.preventDefault();e.stopPropagation();closeQuality();try{setFocus($('exitBtn'))}catch(x){}
+  e.preventDefault();e.stopPropagation();closeQuality();
  }else if(inPlayer){
   e.preventDefault();e.stopPropagation();closePlayer();
  }else if(!$('detail').classList.contains('hidden')){
@@ -917,16 +913,12 @@ function onKeyDown(e){
    return;
   }
   if(code===406||code===405||code===457||code===73){e.preventDefault();openQuality()}
-  else if(code===13){
-   e.preventDefault();
-   var foc=document.querySelector('.focused');
-   if(foc&&foc.id==='exitBtn')closePlayer();else togglePause();
-  }
+  else if(code===13){e.preventDefault();togglePause()}
   else if(code===415||code===19){e.preventDefault();togglePause()}
   else if(code===413){e.preventDefault();closePlayer()}
   else if(code===40){e.preventDefault();zap(1)}
   else if(code===38){e.preventDefault();zap(-1)}
-  else if(code===37||code===39){e.preventDefault();showHud();try{setFocus($('exitBtn'))}catch(x){}}
+  else if(code===37||code===39){e.preventDefault();showHud()}
   else showHud();
   return;
  }
@@ -955,7 +947,6 @@ function onKeyUp(e){
 document.addEventListener('keydown',onKeyDown,true);
 document.addEventListener('keyup',onKeyUp,true);
 try{window.addEventListener('keydown',onKeyDown,true);window.addEventListener('keyup',onKeyUp,true)}catch(e){}
-$('exitBtn').onclick=function(){closePlayer()};
 $('fullBtn').onclick=function(){var it=state.previewItem||state.focusedItem;if(it&&it.kind!=='series'){stopPreview();playItem(it)}else if(it)openItem(it)};
 var navBtns=document.querySelectorAll('.navbtn');
 for(var n=0;n<navBtns.length;n++)navBtns[n].onclick=function(){switchView(this.getAttribute('data-view'))};
