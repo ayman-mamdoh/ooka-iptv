@@ -99,6 +99,7 @@ footer span{margin-left:34px}.dot{display:inline-block;width:18px;height:18px;bo
 .qbtn{margin:7px;padding:17px 30px;border-radius:999px;border:2px solid rgba(140,200,255,.5);background:#10263f;color:#fff;font-size:29px;font-weight:900;cursor:pointer}
 .qbtn.active{background:linear-gradient(90deg,#0284c7,#7c3aed);border-color:#bae6fd}
 @media(max-width:1280px){.navbtn{font-size:21px;padding:10px 18px}.card{width:calc(25% - 17px)}#episodes .card{width:calc(33.333% - 17px)}.card .name{font-size:23px}#searchBox{width:360px}section.browse #categories{flex:0 0 250px;width:250px}section.browse #previewPane{flex:0 0 420px;width:420px}#previewBox{height:236px}}
+#toast{position:fixed;top:44px;left:50%;margin-left:-260px;width:520px;z-index:9999;background:rgba(8,20,48,.94);color:#fff;border:2px solid #facc15;border-radius:18px;padding:18px 24px;font-size:30px;font-weight:700;text-align:center;display:none;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -127,7 +128,7 @@ footer span{margin-left:34px}.dot{display:inline-block;width:18px;height:18px;bo
 </div>
 </section>
 </main>
-<footer><span><i class="dot red"></i>مفضلة</span><span><i class="dot green"></i>بحث</span><span><i class="dot yellow"></i>تحديث</span><span><i class="dot blue"></i>إعدادات</span><span>الأسهم للتنقل بين الفهرس والقنوات • OK للمعاينة ثم OK لملء الشاشة • رجوع للخلف • أثناء المشاهدة: الأزرق للجودة</span></footer>
+<footer><span><i class="dot red"></i>مفضلة</span><span><i class="dot green"></i>بحث</span><span><i class="dot yellow"></i>تحديث</span><span><i class="dot blue"></i>إعدادات</span><span>الأسهم للتنقل • OK للمعاينة ثم OK لملء الشاشة • CH+/CH− لتبديل القنوات • الأحمر للمفضلة • أثناء المشاهدة: الأزرق للجودة</span></footer>
 </div>
 
 <div id="login" class="hidden"><div class="panel">
@@ -145,6 +146,7 @@ footer span{margin-left:34px}.dot{display:inline-block;width:18px;height:18px;bo
 <div id="loginError"></div>
 </div></div>
 
+<div id="toast"></div>
 <div id="detail" class="hidden"></div>
 <div id="playerWrap" class="hidden">
 <object id="avplay" type="application/avplayer" width="1920" height="1080"></object>
@@ -168,6 +170,8 @@ function creds(){return store('ayman_iptv_creds')}
 function favorites(){return store('ayman_iptv_favs')||[]}
 function recents(){return store('ayman_iptv_recent')||[]}
 function setStatus(t){$('status').textContent=t}
+var toastTimer=null;
+function showToast(t){var el=$('toast');if(!el)return;el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.style.display='none'},2600)}
 function clock(){var d=new Date();$('clock').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 setInterval(clock,10000);clock();
 function normalizeServer(s){s=String(s||'').trim().replace(/\/+$/,'');if(s&&!/^https?:\/\//i.test(s))s='http://'+s;return s}
@@ -213,8 +217,16 @@ function toggleFav(it){
  f=f.filter(function(x){if(itemKey(x)===k){found=true;return false}return true});
  if(!found)f.unshift(it);
  store('ayman_iptv_favs',f.slice(0,500));
- setStatus(found?'أُزيل من المفضلة':'أُضيف إلى المفضلة ⭐');
- if(state.view==='favorites')loadView();else renderGrid();
+ var msg=(found?'أُزيلت من المفضلة: ':'أُضيفت للمفضلة ⭐: ')+it.name;
+ setStatus(msg);showToast(msg);
+ var inPlayer=!$('playerWrap').classList.contains('hidden');
+ if(inPlayer){showHud();return}
+ if(state.view==='favorites'&&!state.previewItem){loadView();return}
+ var foc=document.querySelector('.focused'),fidx=foc?foc.getAttribute('data-index'):null;
+ renderGrid();
+ if(state.previewItem)previewInfo(state.previewItem);
+ else if(state.focusedItem)previewInfo(state.focusedItem);
+ if(fidx!==null){var cards=$('grid').querySelectorAll('.card[data-index]');for(var i=0;i<cards.length;i++)if(cards[i].getAttribute('data-index')===fidx){setFocus(cards[i]);break}}
 }
 function addRecent(it){
  var r=recents().filter(function(x){return itemKey(x)!==itemKey(it)});
@@ -763,13 +775,29 @@ function togglePause(){
  }else{var v=$('htmlVideo');if(v.paused)v.play();else v.pause()}
  showHud();
 }
-function zap(dir){
- var items=filteredItems().filter(function(x){return x.kind==='live'});
- if(!items.length||!state.current)return;
- var idx=items.findIndex(function(x){return itemKey(x)===itemKey(state.current)});
- if(idx<0)idx=0;
- playItem(items[(idx+dir+items.length)%items.length]);
+function channelList(){
+ var shown=($('grid')&&$('grid')._shown)||[];
+ var live=shown.filter(function(x){return x.kind==='live'});
+ if(live.length)return live;
+ return filteredItems().filter(function(x){return x.kind==='live'});
 }
+function channelStep(dir,mode){
+ var items=channelList();
+ if(!items.length)return false;
+ var cur=(mode==='preview'?(state.previewItem||state.focusedItem):(state.current||state.focusedItem));
+ var idx=-1;
+ for(var i=0;i<items.length;i++)if(cur&&itemKey(items[i])===itemKey(cur)){idx=i;break}
+ if(idx<0)idx=dir>0?-1:0;
+ var next=items[(idx+dir+items.length)%items.length];
+ if(mode==='fullscreen'){playItem(next);showToast(next.name);return true}
+ /* preview / list: move focus to its card, update info+EPG, preview it */
+ var cards=$('grid').querySelectorAll('.card[data-index]'),shown=$('grid')._shown||[];
+ for(var j=0;j<cards.length;j++){var x=shown[Number(cards[j].getAttribute('data-index'))];if(x&&itemKey(x)===itemKey(next)){setFocus(cards[j]);break}}
+ if(mode==='preview'||state.previewItem)startPreview(next);else previewInfo(next);
+ showToast(next.name);
+ return true;
+}
+function zap(dir){return channelStep(dir,'fullscreen')}
 function focusables(root){
  var els=(root||document).querySelectorAll('button,input,select');
  var out=[];
@@ -857,13 +885,31 @@ function handleBack(e){
  }
  return true;
 }
+var KEY_NAMES={ChannelUp:427,MediaChannelUp:427,ChannelDown:428,MediaChannelDown:428,ColorF0Red:403,ColorF1Green:404,ColorF2Yellow:405,ColorF3Blue:406};
+var lastSpecialKey={code:0,at:0};
+function specialKeyGuard(code){
+ if(code!==403&&code!==427&&code!==428)return false;
+ var now=Date.now();
+ if(lastSpecialKey.code===code&&now-lastSpecialKey.at<350)return true;
+ lastSpecialKey={code:code,at:now};return false;
+}
+function favTarget(){
+ if(state.previewItem)return state.previewItem;
+ var idx=document.querySelector('.focused');
+ if(idx&&idx.getAttribute('data-index')!==null&&$('grid')._shown)return $('grid')._shown[Number(idx.getAttribute('data-index'))];
+ return state.focusedItem||state.current;
+}
 function onKeyDown(e){
  if(e.__ookaHandled)return;
  if(isBackEvent(e)){e.__ookaHandled=1;handleBack(e);return}
  e.__ookaHandled=1;
- var code=e.keyCode||e.which;
+ var code=e.keyCode||e.which||KEY_NAMES[e.key||'']||0;
+ if(specialKeyGuard(code))return;
  var inPlayer=!$('playerWrap').classList.contains('hidden');
  if(inPlayer){
+  if(code===427){e.preventDefault();zap(1);return}
+  if(code===428){e.preventDefault();zap(-1);return}
+  if(code===403){e.preventDefault();if(state.current)toggleFav(state.current);return}
   if(!$('qualityBar').classList.contains('hidden')){
    if(code===37){e.preventDefault();moveFocus('left')}
    else if(code===39){e.preventDefault();moveFocus('right')}
@@ -878,8 +924,8 @@ function onKeyDown(e){
   }
   else if(code===415||code===19){e.preventDefault();togglePause()}
   else if(code===413){e.preventDefault();closePlayer()}
-  else if(code===427||code===40){e.preventDefault();zap(1)}
-  else if(code===428||code===38){e.preventDefault();zap(-1)}
+  else if(code===40){e.preventDefault();zap(1)}
+  else if(code===38){e.preventDefault();zap(-1)}
   else if(code===37||code===39){e.preventDefault();showHud();try{setFocus($('exitBtn'))}catch(x){}}
   else showHud();
   return;
@@ -892,11 +938,11 @@ function onKeyDown(e){
   var cur=document.querySelector('.focused');
   if(cur&&cur.tagName==='BUTTON'){e.preventDefault();cur.click()}
  }
- else if(code===403){ /* red: favorite */
+ else if(code===427){e.preventDefault();channelStep(1,state.previewItem?'preview':'list')}
+ else if(code===428){e.preventDefault();channelStep(-1,state.previewItem?'preview':'list')}
+ else if(code===403){ /* red: favorite toggle */
   e.preventDefault();
-  var idx=document.querySelector('.focused');
-  if(idx&&idx.getAttribute('data-index')!==null&&$('grid')._shown)toggleFav($('grid')._shown[Number(idx.getAttribute('data-index'))]);
-  else if(state.current)toggleFav(state.current);
+  var ft=favTarget();if(ft)toggleFav(ft);
  }
  else if(code===404){e.preventDefault();setFocus($('searchBox'))} /* green */
  else if(code===405){e.preventDefault();state.cache={};loadView()} /* yellow */
